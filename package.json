@@ -29,6 +29,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@donghyun1998/oxlint-preset": "^0.2.5",
     "@feature-sliced/steiger-plugin": "^0.8.2",
     "@tailwindcss/turbopack": "4.3.3",

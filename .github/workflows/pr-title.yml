@@ -1,0 +1,34 @@
+name: PR 제목 검사
+
+# squash 머지라 main 에는 PR 제목이 커밋 메시지로 남는다. 커밋 훅과 같은 commitlint.config.mjs 로 검사한다
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            commitlint.config.mjs
+            package.json
+            .nvmrc
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # 전체 설치 없이 package.json 에 적힌 commitlint 버전만 받아 돌린다
+      - name: PR 제목을 commitlint 로 검사
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          cli=$(node -p "require('./package.json').devDependencies['@commitlint/cli']")
+          conventional=$(node -p "require('./package.json').devDependencies['@commitlint/config-conventional']")
+          printf '%s\n' "$PR_TITLE" | npx -y -p "@commitlint/cli@$cli" -p "@commitlint/config-conventional@$conventional" commitlint

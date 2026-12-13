@@ -35,6 +35,8 @@ Next.js(App Router) + FSD 구조의 프론트엔드다.
 | `pnpm test`      | vitest 로 테스트를 돌린다                                 |
 | `pnpm typecheck` | 라우트 타입을 만든 뒤 tsc 로 타입 검사                    |
 
+커밋 메시지와 PR 제목은 `<type>: <무엇을 한다>` 형식이다(`feat`·`fix`·`refactor`·`chore`·`docs`·`ci` 여섯 개, `commitlint.config.mjs`). squash 머지라 PR 제목이 `main` 의 커밋 메시지가 된다.
+
 커밋할 때 `pnpm typecheck`·`pnpm lint`, push 할 때 `pnpm typecheck`·`pnpm test`·`pnpm build` 가 husky 훅으로 돈다.
 
 ## 폴더 구조
