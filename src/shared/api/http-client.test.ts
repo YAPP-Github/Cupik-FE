@@ -37,6 +37,26 @@ describe("createHttpClient", () => {
     );
   });
 
+  it("baseUrl 의 접두 경로를 버리지 않고 그 뒤에 path 를 잇는다", async () => {
+    const fetchMock = mockFetchResponse(createJsonResponse({ id: "1", title: "글" }));
+
+    await createHttpClient("https://api.cupik.test/v1").get("/posts/1", postSchema);
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe("https://api.cupik.test/v1/posts/1");
+  });
+
+  it("path 에 든 쿼리는 남기고 query 를 덧붙인다", async () => {
+    const fetchMock = mockFetchResponse(createJsonResponse({ id: "1", title: "글" }));
+
+    await createHttpClient(BASE_URL).get("/posts?draft=1", postSchema, {
+      query: { category: "food" },
+    });
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      "https://api.cupik.test/posts?draft=1&category=food",
+    );
+  });
+
   it("본문을 JSON 으로 보내고 Content-Type 을 붙인다", async () => {
     const fetchMock = mockFetchResponse(createJsonResponse({ id: "1", title: "글" }));
 

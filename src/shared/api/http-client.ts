@@ -47,14 +47,14 @@ export class HttpError extends Error {
 
 /**
  * 백엔드를 부르는 fetch 클라이언트를 만든다. 주소는 만들 때, 경로와 응답 스키마는 부를 때 받는다.
+ * baseUrl 에 접두 경로(`https://api.cupik.com/v1`)가 있어도 path 를 그 뒤에 잇는다.
  * 응답은 그 자리에서 zod 스키마로 읽어서, 호출부는 검증된 타입만 받는다. 스키마와 다르면 ZodError 를 던진다.
  */
 export function createHttpClient(baseUrl: string): HttpClient {
   const requestWith =
     (method: HttpMethod): HttpRequest =>
     async (path, responseSchema, { query, body, headers, signal } = {}) => {
-      const url = new URL(path, baseUrl);
-      url.search = toSearchParams(query).toString();
+      const url = toRequestUrl(baseUrl, path, query);
       const response = await fetch(url, {
         method,
         headers: {
@@ -79,6 +79,17 @@ export function createHttpClient(baseUrl: string): HttpClient {
     patch: requestWith("PATCH"),
     delete: requestWith("DELETE"),
   };
+}
+
+/**
+ * baseUrl 뒤에 path 를 잇고 쿼리를 붙인다.
+ * new URL("/posts", "https://host/v1") 은 앞 / 때문에 /v1 을 버리므로, baseUrl 은 / 로 끝나게 하고 path 의 앞 / 는 뗀다.
+ * path 에 이미 든 쿼리는 남기고 query 를 덧붙인다.
+ */
+function toRequestUrl(baseUrl: string, path: string, query: HttpRequestOptions["query"]): URL {
+  const url = new URL(path.replace(/^\//, ""), baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`);
+  url.search = new URLSearchParams([...url.searchParams, ...toSearchParams(query)]).toString();
+  return url;
 }
 
 /** undefined 인 쿼리 값은 뺀다 */
