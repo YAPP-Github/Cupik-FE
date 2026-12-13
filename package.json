@@ -22,7 +22,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@donghyun1998/oxlint-preset": "^0.2.3",
+    "@donghyun1998/oxlint-preset": "^0.2.4",
     "@feature-sliced/steiger-plugin": "^0.8.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
