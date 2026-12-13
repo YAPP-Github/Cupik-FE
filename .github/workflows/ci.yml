@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # ready_for_review 는 draft 를 리뷰 요청으로 바꿀 때 eric-review 가 이어서 돌게 하려고 넣는다
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 

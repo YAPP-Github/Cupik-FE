@@ -1,16 +1,20 @@
 name: eric-review
 
 # 구독 한도를 아끼려고 두 경우에만 돈다. 커밋마다 돌지 않는다
-#   1. PR 이 처음 열릴 때(draft 로 열었으면 리뷰 요청 상태로 바꿀 때)
+#   1. PR 의 CI 가 처음 끝났을 때 한 번(봇이 아직 리뷰하지 않은 PR 만). draft 는 리뷰 요청으로 바꾼 뒤의 CI 에서 돈다
 #   2. PR 대화에 "@claude" 가 든 댓글을 달 때. 이미 리뷰했으면 그 뒤 커밋만 다시 본다
+#
+# 두 이벤트(workflow_run, issue_comment)는 PR 브랜치가 아니라 main 의 워크플로 파일로 돈다.
+# 시크릿은 main 에서만 쓸 수 있는 환경 eric-review 에 있어서, PR 에서 이 파일을 고쳐도 시크릿을 꺼낼 수 없다
 #
 # PR 내용은 모델이 읽는 남의 입력이라 세 잡으로 권한을 나눈다
 #   gate:   호출이 맞는지 보고 리뷰 대상을 정한다
-#   review: Claude 가 읽기 전용 토큰으로 리뷰하고 review.json 만 남긴다. 게시·수정 권한이 없다
+#   review: Claude 가 셸 없이 읽기 전용 토큰으로 리뷰하고 review.json 만 남긴다
 #   post:   Claude 없이 review.json 을 검사(Approve 금지, 토큰 섞임 금지)한 뒤 게시한다
 on:
-  pull_request:
-    types: [opened, ready_for_review]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   issue_comment:
     types: [created]
 
@@ -18,7 +22,7 @@ jobs:
   gate:
     # 댓글 호출은 PR 댓글이고, 레포 멤버·협업자가 단 것만 받는다. 공개 레포라 아무나 호출하면 한도가 닳는다
     if: >-
-      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
        contains(github.event.comment.body, '@claude') &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
@@ -29,7 +33,9 @@ jobs:
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
-      PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+      # workflow_run 은 같은 레포 브랜치의 PR 만 pull_requests 에 담는다. 포크 PR 이면 비어서 아래에서 멈춘다
+      PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}
+      BOT_LOGIN: github-actions[bot]
     outputs:
       run: ${{ steps.target.outputs.run }}
       pr-number: ${{ env.PR_NUMBER }}
@@ -40,21 +46,21 @@ jobs:
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes > /dev/null
 
       # 포크 PR 은 레포 밖 사람이 쓴 내용이라 리뷰하지 않는다. 그래서 모델이 읽는 PR 은 레포 쓰기 권한이 있는 팀원의 것뿐이다
-      # 봇(github-actions)이 이 PR 에 남긴 리뷰가 없으면 new, 있으면 그 뒤 커밋만 보는 re-review 다
+      # 봇이 이 PR 에 남긴 리뷰가 없으면 new, 있으면 그 뒤 커밋만 보는 re-review 다. 자동 실행(CI 뒤)은 new 일 때만 돈다
       - name: 리뷰 대상 정하기
         id: target
         run: |
-          if [ "$(gh pr view "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --json isCrossRepository -q .isCrossRepository)" = true ]; then
-            echo "포크 PR 은 리뷰하지 않는다" >> "$GITHUB_STEP_SUMMARY"
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          skip() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          [ -n "$PR_NUMBER" ] || skip "PR 을 찾지 못했다(포크 PR 이거나 PR 이 아닌 실행)"
+          pr=$(gh pr view "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --json isCrossRepository,isDraft,state,author,title)
+          [ "$(jq -r .isCrossRepository <<<"$pr")" = false ] || skip "포크 PR 은 리뷰하지 않는다"
+          [ "$(jq -r .state <<<"$pr")" = OPEN ] || skip "열린 PR 이 아니다"
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && [ "$(jq -r .isDraft <<<"$pr")" = true ]; then skip "draft PR 은 자동으로 리뷰하지 않는다"; fi
           last_bot_review=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --paginate \
-            --jq '[.[] | select(.user.login == "github-actions[bot]")] | last | .submitted_at // empty')
+            --jq "[.[] | select(.user.login == \"$BOT_LOGIN\")] | last | .submitted_at // empty")
           if [ -z "$last_bot_review" ]; then mode=new; since=-; else mode=re-review; since=$last_bot_review; fi
-          pr_author=$(gh pr view "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --json author -q .author.login)
-          pr_title=$(gh pr view "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --json title -q .title)
-          target=$(printf '%s\t%s\t%s\t%s\t%s\t%s\t%s' "$GITHUB_REPOSITORY" "$PR_NUMBER" "$pr_author" false "$mode" "$since" "$pr_title" | base64 -w0)
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && [ "$mode" = re-review ]; then skip "이미 리뷰한 PR 이다. 다시 보려면 @claude 로 부른다"; fi
+          target=$(printf '%s\t%s\t%s\t%s\t%s\t%s\t%s' "$GITHUB_REPOSITORY" "$PR_NUMBER" "$(jq -r .author.login <<<"$pr")" false "$mode" "$since" "$(jq -r .title <<<"$pr")" | base64 -w0)
           echo "target=$target" >> "$GITHUB_OUTPUT"
           echo "run=true" >> "$GITHUB_OUTPUT"
 
@@ -62,6 +68,8 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
+    # 시크릿(구독 토큰, deploy key)은 main 전용 환경에만 있다
+    environment: eric-review
     timeout-minutes: 30
     # @claude 가 없는 댓글(잡이 건너뛰어짐)은 여기까지 오지 않으므로 돌고 있는 리뷰를 취소하지 않는다.
     # 같은 PR 에 호출이 겹치면 앞 리뷰가 끝난 뒤 돈다
@@ -188,6 +196,7 @@ jobs:
   post:
     needs: [gate, review]
     runs-on: ubuntu-latest
+    environment: eric-review
     permissions:
       pull-requests: write
     env:
