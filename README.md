@@ -42,3 +42,11 @@ Next.js(App Router) + FSD 구조의 프론트엔드다.
 - `app/`: Next.js 라우트만 둔다. `page.tsx` 는 URL 값을 꺼내 `src/pages/<화면>` 에 넘기기만 한다.
 - `pages/`: 비워 둔다. Next.js 가 `src/pages` 를 Pages Router 로 읽지 않게 막는다.
 - `src/`: FSD 레이어(`app`·`pages`·`features`·`entities`·`shared`). 위에서 아래로만 import 한다.
+
+## 코드 리뷰 봇
+
+PR 을 올리면 CI 가 끝난 뒤 리뷰 봇이 한 번 리뷰한다. medium 이상 지적만 인라인 코멘트로 달고, 사소한 지적과 "Approve 가능" 판단은 Actions 실행 요약에 남긴다.
+
+- 다시 리뷰받으려면 PR 대화에 `@claude` 를 쓴다. 이미 리뷰했으면 그 뒤 커밋만 본다.
+- draft PR 은 리뷰 요청 상태로 바꾼 뒤에 리뷰한다.
+- 포크에서 온 PR 은 리뷰하지 않는다.
