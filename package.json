@@ -46,6 +46,7 @@
     "npm-run-all2": "^8.0.4",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.86.0",
+    "playwright": "^1.66.0",
     "steiger": "^0.10.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
