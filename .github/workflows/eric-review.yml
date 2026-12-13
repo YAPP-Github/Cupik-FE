@@ -10,7 +10,7 @@ name: eric-review
 # PR 내용은 모델이 읽는 남의 입력이라 세 잡으로 권한을 나눈다
 #   gate:   호출이 맞는지 보고 리뷰 대상을 정한다
 #   review: Claude 가 셸 없이 읽기 전용 토큰으로 리뷰하고 review.json 만 남긴다
-#   post:   Claude 없이 review.json 을 검사(Approve 금지, 토큰 섞임 금지)한 뒤 게시한다
+#   post:   Claude 없이 review.json 을 검사(Approve 금지, 토큰 섞임 금지)한 뒤 review-bot 앱 이름으로 게시한다
 on:
   workflow_run:
     workflows: [CI]
@@ -27,23 +27,34 @@ jobs:
        contains(github.event.comment.body, '@claude') &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
+    # Claude 를 돌리지 않는 잡이다. 호출 댓글의 반응은 review-bot 앱 이름으로 단다
+    environment: eric-review
     permissions:
       pull-requests: read
-      # 호출 댓글에 반응을 다는 데 쓴다
-      issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       # workflow_run 은 같은 레포 브랜치의 PR 만 pull_requests 에 담는다. 포크 PR 이면 비어서 아래에서 멈춘다
       PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}
-      BOT_LOGIN: github-actions[bot]
+      BOT_LOGIN: cupik-review-bot[bot]
     outputs:
       run: ${{ steps.target.outputs.run }}
       pr-number: ${{ env.PR_NUMBER }}
       target: ${{ steps.target.outputs.target }}
     steps:
+      - uses: actions/create-github-app-token@v2
+        id: app-token
+        if: github.event_name == 'issue_comment'
+        with:
+          app-id: ${{ vars.REVIEW_BOT_APP_ID }}
+          private-key: ${{ secrets.REVIEW_BOT_PRIVATE_KEY }}
+          permission-pull-requests: write
+
       - name: 호출 댓글에 👀 표시
         if: github.event_name == 'issue_comment'
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes > /dev/null
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        # 반응은 알림일 뿐이라 실패해도 리뷰는 이어서 돈다
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes > /dev/null || echo "반응을 달지 못했다"
 
       # 포크 PR 은 레포 밖 사람이 쓴 내용이라 리뷰하지 않는다. 그래서 모델이 읽는 PR 은 레포 쓰기 권한이 있는 팀원의 것뿐이다
       # 봇이 이 PR 에 남긴 리뷰가 없으면 new, 있으면 그 뒤 커밋만 보는 re-review 다. 자동 실행(CI 뒤)은 new 일 때만 돈다
@@ -68,6 +79,8 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      has-review: ${{ steps.review-file.outputs.exists }}
     # 시크릿(구독 토큰, deploy key)은 main 전용 환경에만 있다
     environment: eric-review
     timeout-minutes: 30
@@ -140,7 +153,7 @@ jobs:
           eric-review-bot 자동 실행이다. GitHub Actions 에서 돈다. 사용자에게 묻거나 기다리지 말고 끝까지 진행한다.
           작업 폴더는 $RUN_DIR 이다. scratchpad 대신 이 폴더만 쓴다.
           현재 디렉터리(Cupik-FE 체크아웃)의 파일과 git 은 리뷰 근거로 쓰지 않는다. 근거는 스킬대로 받은 PR 스냅샷뿐이다.
-          리뷰어 계정은 github-actions[bot] 이다. 스킬의 "내 리뷰·내 흔적"은 이 계정이 남긴 것을 뜻한다.
+          리뷰어 계정은 cupik-review-bot[bot] 이다. 스킬의 "내 리뷰·내 흔적"은 이 계정이 남긴 것을 뜻한다.
 
           이 실행에는 셸과 gh 가 없다. 스킬이 gh 로 받으라는 자료는 이미 $RUN_DIR/github/ 에 받아 두었다.
             - snapshot/pr.diff, snapshot/pr-files/: fetch-pr-snapshot.sh 결과(head 스냅샷). snapshot.txt 첫 줄이 head SHA 다
@@ -169,6 +182,20 @@ jobs:
             --allowedTools "${ALLOWED[@]}" --disallowedTools "${DENIED[@]}" \
             --add-dir "$RUN_DIR" --add-dir "$HOME/code-style" > "$RUN_DIR/claude.log" 2>&1
 
+      # Claude 가 실패하면 원인을 볼 수 있게 출력 끝 20줄을 로그에 싣는다. 공개 로그라 토큰 검사를 거친다
+      - name: 실패 원인 보기
+        if: failure()
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          [ -f "$RUN_DIR/claude.log" ] || { echo "claude.log 가 없다"; exit 0; }
+          tail -n 20 "$RUN_DIR/claude.log" > "$RUN_DIR/claude-tail.log"
+          if reason=$(.github/scripts/find-leaked-token.sh "$RUN_DIR/claude-tail.log"); then
+            echo "Claude 출력에 토큰으로 보이는 문자열($reason)이 있어 싣지 않는다."
+          else
+            cat "$RUN_DIR/claude-tail.log"
+          fi
+
       # 실행 요약은 공개된다. Claude 가 쓴 summary.md 도 토큰이 섞였는지 본 뒤에 싣는다
       - name: 결과 요약
         if: always()
@@ -184,8 +211,14 @@ jobs:
             cat "$RUN_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: 게시할 리뷰가 있는지 보기
+        id: review-file
+        run: |
+          if [ -f "$RUN_DIR/review.json" ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+
       # 게시할 것이 없으면 review.json 이 없고, 그때는 아무것도 넘기지 않는다
       - name: 게시할 리뷰 넘기기
+        if: steps.review-file.outputs.exists == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: eric-review-${{ needs.gate.outputs.pr-number }}
@@ -195,14 +228,23 @@ jobs:
 
   post:
     needs: [gate, review]
+    # 게시할 리뷰가 있을 때만 돈다
+    if: needs.review.outputs.has-review == 'true'
     runs-on: ubuntu-latest
     environment: eric-review
     permissions:
-      pull-requests: write
+      pull-requests: read
     env:
-      GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ needs.gate.outputs.pr-number }}
     steps:
+      # 리뷰는 review-bot 앱 이름으로 단다. 이 잡의 gh 는 모두 앱 토큰을 쓴다
+      - uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ vars.REVIEW_BOT_APP_ID }}
+          private-key: ${{ secrets.REVIEW_BOT_PRIVATE_KEY }}
+          permission-pull-requests: write
+
       # 토큰 검사 스크립트만 쓴다
       - uses: actions/checkout@v4
         with:
@@ -210,8 +252,6 @@ jobs:
           sparse-checkout: .github/scripts
 
       - uses: actions/download-artifact@v4
-        id: review
-        continue-on-error: true
         with:
           name: eric-review-${{ needs.gate.outputs.pr-number }}
 
@@ -220,8 +260,8 @@ jobs:
       #   - 구독 토큰이 원문으로, 공백을 끼운 채로, 또는 base64 로 감춰져 들어 있다
       #   - 코멘트가 PR 이 바꾸지 않은 파일을 가리키거나, 본문이 지나치게 길다
       - name: 리뷰 검사 후 게시
-        if: steps.review.outcome == 'success'
         env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           reject() { echo "게시하지 않는다: $1"; exit 1; }
