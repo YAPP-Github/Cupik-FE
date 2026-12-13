@@ -1,0 +1,19 @@
+name: PR 작성자 assignee 지정
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+jobs:
+  assign-author:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      # 코드를 체크아웃하지 않고 PR 메타데이터만 고치므로 pull_request_target 으로도 안전하다
+      - name: 작성자를 assignee 로 지정
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: gh pr edit "$PR_URL" --add-assignee "$AUTHOR"
