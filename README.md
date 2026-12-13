@@ -32,9 +32,10 @@ Next.js(App Router) + FSD 구조의 프론트엔드다.
 | `pnpm build`     | 운영 빌드                                                 |
 | `pnpm lint`      | oxlint·하네스·Steiger·라우트 파일·포맷 검사를 모두 돌린다 |
 | `pnpm format`    | oxfmt 로 코드 모양을 맞춘다                               |
+| `pnpm test`      | vitest 로 테스트를 돌린다                                 |
 | `pnpm typecheck` | 라우트 타입을 만든 뒤 tsc 로 타입 검사                    |
 
-커밋할 때 `pnpm typecheck`·`pnpm lint`, push 할 때 `pnpm typecheck`·`pnpm build` 가 husky 훅으로 돈다.
+커밋할 때 `pnpm typecheck`·`pnpm lint`, push 할 때 `pnpm typecheck`·`pnpm test`·`pnpm build` 가 husky 훅으로 돈다.
 
 ## 폴더 구조
 

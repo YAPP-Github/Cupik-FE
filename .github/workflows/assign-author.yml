@@ -1,8 +1,9 @@
 name: PR 작성자 assignee 지정
 
 on:
-  pull_request_target:
-    types: [opened, reopened]
+  pull_request:
+    # synchronize 는 이미 열린 PR 에 push 할 때다. 이미 assignee 면 아무것도 바뀌지 않는다
+    types: [opened, reopened, synchronize]
 
 jobs:
   assign-author:
@@ -10,7 +11,8 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      # 코드를 체크아웃하지 않고 PR 메타데이터만 고치므로 pull_request_target 으로도 안전하다
+      # 공개 레포는 pull_request_target 이 기본으로 막혀 pull_request 로 돈다.
+      # 포크에서 온 PR 은 토큰이 읽기 전용이라 실패하지만, 팀원은 이 레포의 브랜치로 PR 을 올린다
       - name: 작성자를 assignee 로 지정
         env:
           GH_TOKEN: ${{ github.token }}
