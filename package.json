@@ -36,5 +36,6 @@
     "steiger": "^0.10.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "pnpm@10.8.0"
 }

@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cupik-FE
 
-## Getting Started
+Next.js(App Router) + FSD 구조의 프론트엔드다.
 
-First, run the development server:
+## 시작하기
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. pnpm 을 쓴다. 버전은 `package.json` 의 `packageManager` 를 따른다.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```bash
+   corepack enable
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+2. 코드 습관 lint 패키지(`@donghyun1998/oxlint-preset`)가 GitHub Packages 비공개 패키지라 토큰이 필요하다.
+   GitHub 에서 `read:packages` 권한의 classic 토큰을 만들어 `~/.npmrc` 에 넣는다. 토큰은 레포에 커밋하지 않는다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   echo "//npm.pkg.github.com/:_authToken=<토큰>" >> ~/.npmrc
+   ```
 
-## Learn More
+3. 설치하고 개발 서버를 켠다.
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   pnpm install
+   pnpm dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 명령
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| 명령 | 하는 일 |
+|---|---|
+| `pnpm dev` | 개발 서버 |
+| `pnpm build` | 운영 빌드 |
+| `pnpm lint` | oxlint·하네스·Steiger·라우트 파일 검사를 모두 돌린다 |
+| `pnpm typecheck` | 라우트 타입을 만든 뒤 tsc 로 타입 검사 |
 
-## Deploy on Vercel
+커밋할 때 `pnpm lint`, push 할 때 `pnpm build` 가 husky 훅으로 돈다.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 폴더 구조
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/`: Next.js 라우트만 둔다. `page.tsx` 는 URL 값을 꺼내 `src/pages/<화면>` 에 넘기기만 한다.
+- `pages/`: 비워 둔다. Next.js 가 `src/pages` 를 Pages Router 로 읽지 않게 막는다.
+- `src/`: FSD 레이어(`app`·`pages`·`features`·`entities`·`shared`). 위에서 아래로만 import 한다.
