@@ -34,8 +34,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@donghyun1998/oxlint-preset':
-        specifier: ^0.2.4
-        version: 0.2.4(eslint@10.17.0(jiti@2.7.0))(oxlint@1.86.0)
+        specifier: ^0.2.5
+        version: 0.2.5(eslint@10.17.0(jiti@2.7.0))(oxlint@1.86.0)
       '@feature-sliced/steiger-plugin':
         specifier: ^0.8.2
         version: 0.8.2(typescript@5.9.3)
@@ -148,8 +148,8 @@ packages:
   '@clack/prompts@0.9.1':
     resolution: {integrity: sha512-JIpyaboYZeWYlyP0H+OoPPxd6nqueG/CmN6ixBiNFsIDHREevjIf0n0Ohh5gr5C8pEDknzgvz+pIJ8dMhzWIeg==}
 
-  '@donghyun1998/oxlint-preset@0.2.4':
-    resolution: {integrity: sha512-XBlU780KwI69tL1uUaLp7eH30bNl/F7TcXnMRsBlrccqlfkQSngty9Z2Dn4GD0jpzmK7hJt2z1W+BuEfVhvTRw==, tarball: https://npm.pkg.github.com/download/@donghyun1998/oxlint-preset/0.2.4/c0da04ee885222134dafebe9676e6969d25629a6}
+  '@donghyun1998/oxlint-preset@0.2.5':
+    resolution: {integrity: sha512-WEsFFzqCG1Bdgg3dQMkhJrB3DOjluYwuDy2aumtdiB74ZmV+5r7tysFNEgDJWXQ1+JHRFSgJlcCtCNCer/ClYQ==, tarball: https://npm.pkg.github.com/download/@donghyun1998/oxlint-preset/0.2.5/f454267ad40c9d4393a28963d42cc39e561c5064}
     hasBin: true
     peerDependencies:
       oxlint: '>=1.86.0'
@@ -2739,7 +2739,7 @@ snapshots:
       picocolors: 1.1.1
       sisteransi: 1.0.5
 
-  '@donghyun1998/oxlint-preset@0.2.4(eslint@10.17.0(jiti@2.7.0))(oxlint@1.86.0)':
+  '@donghyun1998/oxlint-preset@0.2.5(eslint@10.17.0(jiti@2.7.0))(oxlint@1.86.0)':
     dependencies:
       '@eslint-react/eslint-plugin': 5.24.9(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
       '@tanstack/eslint-plugin-query': 5.104.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
