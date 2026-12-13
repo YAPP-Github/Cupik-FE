@@ -41,11 +41,11 @@ jobs:
       pr-number: ${{ env.PR_NUMBER }}
       target: ${{ steps.target.outputs.target }}
     steps:
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@v3
         id: app-token
         if: github.event_name == 'issue_comment'
         with:
-          app-id: ${{ vars.REVIEW_BOT_APP_ID }}
+          client-id: ${{ vars.REVIEW_BOT_CLIENT_ID }}
           private-key: ${{ secrets.REVIEW_BOT_PRIVATE_KEY }}
           permission-pull-requests: write
 
@@ -105,12 +105,12 @@ jobs:
           echo "${{ needs.gate.outputs.target }}" | base64 -d > "$RUNNER_TEMP/eric-review-run/targets.tsv"
 
       # 체크아웃 자격 증명(GitHub 토큰, deploy key)을 디스크에 남기지 않는다. 남기면 Claude 가 Read 로 읽을 수 있다
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       # 리뷰 규칙(habits)과 스킬은 비공개 하네스 레포에 있다. 스킬이 ~/code-style 경로를 쓰므로 거기로 잇는다
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: donghyun1998/eric-fe-harness
           ssh-key: ${{ secrets.HARNESS_DEPLOY_KEY }}
@@ -119,7 +119,7 @@ jobs:
       - name: 하네스를 ~/code-style 로 잇기
         run: ln -s "$GITHUB_WORKSPACE/code-style" "$HOME/code-style"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
@@ -219,7 +219,7 @@ jobs:
       # 게시할 것이 없으면 review.json 이 없고, 그때는 아무것도 넘기지 않는다
       - name: 게시할 리뷰 넘기기
         if: steps.review-file.outputs.exists == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eric-review-${{ needs.gate.outputs.pr-number }}
           path: ${{ runner.temp }}/eric-review-run/review.json
@@ -238,20 +238,20 @@ jobs:
       PR_NUMBER: ${{ needs.gate.outputs.pr-number }}
     steps:
       # 리뷰는 review-bot 앱 이름으로 단다. 이 잡의 gh 는 모두 앱 토큰을 쓴다
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@v3
         id: app-token
         with:
-          app-id: ${{ vars.REVIEW_BOT_APP_ID }}
+          client-id: ${{ vars.REVIEW_BOT_CLIENT_ID }}
           private-key: ${{ secrets.REVIEW_BOT_PRIVATE_KEY }}
           permission-pull-requests: write
 
       # 토큰 검사 스크립트만 쓴다
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: eric-review-${{ needs.gate.outputs.pr-number }}
 
