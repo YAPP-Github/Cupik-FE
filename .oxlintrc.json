@@ -1,13 +1,314 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "jsx-a11y"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "nextjs",
+    "jsx-a11y",
+    "import"
+  ],
+  "jsPlugins": [
+    "eslint-plugin-boundaries"
+  ],
   "categories": {
     "correctness": "error"
   },
-  "rules": {},
   "env": {
     "builtin": true,
     "browser": true
   },
-  "ignorePatterns": [".next/**", "next-env.d.ts"]
+  "ignorePatterns": [
+    ".next/**",
+    "next-env.d.ts"
+  ],
+  "settings": {
+    "import/resolver": {
+      "typescript": {
+        "alwaysTryTypes": true
+      }
+    },
+    "boundaries/elements": [
+      {
+        "type": "routes",
+        "pattern": "app",
+        "partialMatch": false
+      },
+      {
+        "type": "app",
+        "pattern": "src/app",
+        "partialMatch": false
+      },
+      {
+        "type": "pages",
+        "pattern": "src/pages/*",
+        "partialMatch": false,
+        "capture": [
+          "slice"
+        ]
+      },
+      {
+        "type": "features",
+        "pattern": "src/features/*",
+        "partialMatch": false,
+        "capture": [
+          "slice"
+        ]
+      },
+      {
+        "type": "entities",
+        "pattern": "src/entities/*",
+        "partialMatch": false,
+        "capture": [
+          "slice"
+        ]
+      },
+      {
+        "type": "shared",
+        "pattern": "src/shared",
+        "partialMatch": false
+      }
+    ]
+  },
+  "rules": {},
+  "overrides": [
+    {
+      "files": [
+        "app/**",
+        "src/**"
+      ],
+      "rules": {
+        "boundaries/dependencies": [
+          "error",
+          {
+            "default": "disallow",
+            "policies": [
+              {
+                "from": {
+                  "element": {
+                    "type": "routes"
+                  }
+                },
+                "allow": [
+                  {
+                    "to": {
+                      "element": {
+                        "type": "routes"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "app"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "pages",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "features",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "entities",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "shared"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "app"
+                  }
+                },
+                "allow": [
+                  {
+                    "to": {
+                      "element": {
+                        "type": "app"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "pages",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "features",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "entities",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "shared"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "pages"
+                  }
+                },
+                "allow": [
+                  {
+                    "to": {
+                      "element": {
+                        "type": "pages",
+                        "captured": {
+                          "slice": "{{ from.element.captured.slice }}"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "features",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "entities",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "shared"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "features"
+                  }
+                },
+                "allow": [
+                  {
+                    "to": {
+                      "element": {
+                        "type": "features",
+                        "captured": {
+                          "slice": "{{ from.element.captured.slice }}"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "entities",
+                        "fileInternalPath": "index.ts"
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "shared"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "entities"
+                  }
+                },
+                "allow": [
+                  {
+                    "to": {
+                      "element": {
+                        "type": "entities",
+                        "captured": {
+                          "slice": "{{ from.element.captured.slice }}"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "to": {
+                      "element": {
+                        "type": "shared"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "shared"
+                  }
+                },
+                "allow": [
+                  {
+                    "to": {
+                      "element": {
+                        "type": "shared"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "boundaries/no-unknown-files": "error",
+        "boundaries/no-unknown-dependencies": "error"
+      }
+    }
+  ]
 }
