@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Cupik-FE 작업 규칙
+
+- 작업을 마치면 `pnpm lint` 와 `pnpm typecheck` 를 돌려 통과시킨다. 커밋 훅도 같은 검사를 돈다.
+- PR 을 올리거나 PR 본문을 고칠 때는 `.claude/skills/write-pr/SKILL.md` 를 따른다.
