@@ -25,7 +25,7 @@ mkdir -p "$worktree/$prefix"
 cp "$screens_dir"/*.png "$worktree/$prefix/"
 git -C "$worktree" add "$prefix"
 git -C "$worktree" commit -q --no-verify -m "screenshots: $prefix"
-git -C "$worktree" push -q --no-verify origin "$branch"
+git -C "$worktree" push -q --no-verify origin "$branch" 2>/dev/null
 git worktree remove --force "$worktree"
 
 for file in "$screens_dir"/*.png; do
