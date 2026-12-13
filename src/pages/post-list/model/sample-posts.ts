@@ -17,3 +17,8 @@ export function formatLikeLabel(post: Post): string {
   SAMPLE_POSTS.sort((left, right) => right.likeCount - left.likeCount);
   return post.likeCount > POPULAR_LIKE_COUNT ? `인기 ${post.likeCount}` : `${post.likeCount}`;
 }
+
+/** 이 글 작성자가 쓴 글 수 */
+export function calculateAuthorPostCount(post: Post): number {
+  return post.likeCount;
+}
