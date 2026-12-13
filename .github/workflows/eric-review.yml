@@ -27,10 +27,9 @@ jobs:
        contains(github.event.comment.body, '@claude') &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
+    # Claude 를 돌리지 않는 잡이다. PR 댓글에 반응을 달려면 issues 가 아니라 pull-requests 쓰기 권한이 필요하다
     permissions:
-      pull-requests: read
-      # 호출 댓글에 반응을 다는 데 쓴다
-      issues: write
+      pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
       # workflow_run 은 같은 레포 브랜치의 PR 만 pull_requests 에 담는다. 포크 PR 이면 비어서 아래에서 멈춘다
@@ -43,7 +42,8 @@ jobs:
     steps:
       - name: 호출 댓글에 👀 표시
         if: github.event_name == 'issue_comment'
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes > /dev/null
+        # 반응은 알림일 뿐이라 실패해도 리뷰는 이어서 돈다
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes > /dev/null || echo "반응을 달지 못했다"
 
       # 포크 PR 은 레포 밖 사람이 쓴 내용이라 리뷰하지 않는다. 그래서 모델이 읽는 PR 은 레포 쓰기 권한이 있는 팀원의 것뿐이다
       # 봇이 이 PR 에 남긴 리뷰가 없으면 new, 있으면 그 뒤 커밋만 보는 re-review 다. 자동 실행(CI 뒤)은 new 일 때만 돈다
