@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "prepare": "husky",
     "lint:oxlint": "oxlint",
-    "lint:harness": "harness-lint src app",
+    "lint:harness": "harness-lint .",
     "lint:fsd": "steiger ./src",
     "lint:routes": "node scripts/check-route-files.mjs",
     "format": "oxfmt",
@@ -28,7 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@donghyun1998/oxlint-preset": "^0.2.4",
+    "@donghyun1998/oxlint-preset": "^0.2.5",
     "@feature-sliced/steiger-plugin": "^0.8.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
