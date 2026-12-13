@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# 키 목록만 적은 예시 파일은 커밋한다
+!.env.example
 
 # vercel
 .vercel

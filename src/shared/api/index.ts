@@ -1,2 +1,2 @@
-export { createHttpClient, HttpError } from "./http-client";
+export { api } from "./http-client";
 export { getQueryClient } from "./query-client";
