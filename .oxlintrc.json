@@ -1,17 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "react",
-    "nextjs",
-    "jsx-a11y",
-    "import"
-  ],
-  "jsPlugins": [
-    "eslint-plugin-boundaries"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "jsx-a11y", "import"],
+  "jsPlugins": ["eslint-plugin-boundaries"],
   "categories": {
     "correctness": "error"
   },
@@ -19,10 +9,7 @@
     "builtin": true,
     "browser": true
   },
-  "ignorePatterns": [
-    ".next/**",
-    "next-env.d.ts"
-  ],
+  "ignorePatterns": [".next/**", "next-env.d.ts"],
   "settings": {
     "import/resolver": {
       "typescript": {
@@ -44,25 +31,19 @@
         "type": "pages",
         "pattern": "src/pages/*",
         "partialMatch": false,
-        "capture": [
-          "slice"
-        ]
+        "capture": ["slice"]
       },
       {
         "type": "features",
         "pattern": "src/features/*",
         "partialMatch": false,
-        "capture": [
-          "slice"
-        ]
+        "capture": ["slice"]
       },
       {
         "type": "entities",
         "pattern": "src/entities/*",
         "partialMatch": false,
-        "capture": [
-          "slice"
-        ]
+        "capture": ["slice"]
       },
       {
         "type": "shared",
@@ -74,10 +55,7 @@
   "rules": {},
   "overrides": [
     {
-      "files": [
-        "app/**",
-        "src/**"
-      ],
+      "files": ["app/**", "src/**"],
       "rules": {
         "boundaries/dependencies": [
           "error",
