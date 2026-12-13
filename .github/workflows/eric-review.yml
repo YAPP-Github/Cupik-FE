@@ -169,6 +169,20 @@ jobs:
             --allowedTools "${ALLOWED[@]}" --disallowedTools "${DENIED[@]}" \
             --add-dir "$RUN_DIR" --add-dir "$HOME/code-style" > "$RUN_DIR/claude.log" 2>&1
 
+      # Claude 가 실패하면 원인을 볼 수 있게 출력 끝 20줄을 로그에 싣는다. 공개 로그라 토큰 검사를 거친다
+      - name: 실패 원인 보기
+        if: failure()
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          [ -f "$RUN_DIR/claude.log" ] || { echo "claude.log 가 없다"; exit 0; }
+          tail -n 20 "$RUN_DIR/claude.log" > "$RUN_DIR/claude-tail.log"
+          if reason=$(.github/scripts/find-leaked-token.sh "$RUN_DIR/claude-tail.log"); then
+            echo "Claude 출력에 토큰으로 보이는 문자열($reason)이 있어 싣지 않는다."
+          else
+            cat "$RUN_DIR/claude-tail.log"
+          fi
+
       # 실행 요약은 공개된다. Claude 가 쓴 summary.md 도 토큰이 섞였는지 본 뒤에 싣는다
       - name: 결과 요약
         if: always()
