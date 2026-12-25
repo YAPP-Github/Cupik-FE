@@ -1,6 +1,7 @@
 export { Button, buttonVariants } from "./button";
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -11,4 +12,5 @@ export {
   DialogTitle,
   DialogTrigger,
 } from "./dialog";
+export { FilterChip } from "./filter-chip";
 export { Input } from "./input";
