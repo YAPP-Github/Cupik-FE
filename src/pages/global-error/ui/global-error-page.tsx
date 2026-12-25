@@ -9,7 +9,7 @@ interface GlobalErrorPageProps {
   retry: () => void;
 }
 
-/** 루트 레이아웃까지 실패했을 때 문서 전체를 대신한다. globals.css 가 적용되지 않는다 */
+/** 루트 레이아웃까지 실패했을 때 문서 전체를 대신한다. globals.css 가 적용된다고 믿을 수 없다 */
 export function GlobalErrorPage({ error, retry }: GlobalErrorPageProps): ReactNode {
   useErrorReport(error);
 
