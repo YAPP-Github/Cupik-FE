@@ -56,6 +56,7 @@ Vercel 배포에서 난 브라우저·서버 에러를 Sentry 로 보낸다. 로
 | `preview`          | 그 밖의 브랜치              |
 
 - 화면의 에러 경계는 `@/shared/error-monitoring` 의 `ErrorBoundary` 를 쓴다. 받은 에러를 Sentry 로 보내는 코드가 들어 있다.
+- `error.tsx` 를 만들면 화면 컴포넌트에서 `@/shared/error-monitoring` 의 `useErrorReport(error)` 를 부른다. 부르지 않으면 그 화면이 받은 에러는 Sentry 로 가지 않는다.
 - 쿠키, 인증 헤더, 이메일, IP, 요청 본문은 보내지 않는다. 보내는 항목은 `src/shared/error-monitoring/sentry-options.ts` 에서 정한다.
 - 필요한 환경 변수는 `.env.example` 에 있다.
 
