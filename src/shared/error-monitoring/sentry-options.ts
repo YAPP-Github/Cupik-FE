@@ -22,16 +22,21 @@ const DATA_COLLECTION = {
 } satisfies ExhaustiveDataCollection;
 
 /** 에러 메시지에 섞인 이메일을 지운다 */
-export const removeEmailsFromEvent = (event: ErrorEvent): ErrorEvent => ({
-  ...event,
-  exception: {
-    ...event.exception,
-    values: event.exception?.values?.map((exception) => ({
-      ...exception,
-      value: removeEmails(exception.value ?? ""),
-    })),
-  },
-});
+export const removeEmailsFromEvent = (event: ErrorEvent): ErrorEvent => {
+  const exceptions = event.exception?.values;
+  if (!exceptions) return event;
+
+  return {
+    ...event,
+    exception: {
+      ...event.exception,
+      values: exceptions.map((exception) => ({
+        ...exception,
+        value: removeEmails(exception.value ?? ""),
+      })),
+    },
+  };
+};
 
 /**
  * 브라우저와 서버의 Sentry.init 이 함께 쓰는 설정.

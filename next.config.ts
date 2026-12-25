@@ -42,11 +42,13 @@ const nextConfig: NextConfig = {
   headers: async () => [{ source: "/:path*", headers: SECURITY_HEADERS }],
 };
 
+const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
+
 export default withSentryConfig(nextConfig, {
   org: "cupik",
   project: "cupik-fe",
   // 토큰이 없으면(로컬, CI, 포크 PR) 소스맵을 만들지도 올리지도 않고 빌드한다
-  authToken: process.env.SENTRY_AUTH_TOKEN,
+  ...(sentryAuthToken ? { authToken: sentryAuthToken } : {}),
   // 업로드에 실패해도 브라우저용 소스맵을 배포물에 남기지 않는다
   sourcemaps: { delete: true },
   // 성능 추적을 쓰지 않으므로 추적 코드를 번들에서 뺀다
