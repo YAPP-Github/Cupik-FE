@@ -56,6 +56,24 @@
   "overrides": [
     {
       "files": ["app/**", "src/**"],
+      "excludeFiles": ["src/shared/error-monitoring/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-error-boundary",
+                "importNames": ["ErrorBoundary"],
+                "message": "@/shared/error-monitoring 의 ErrorBoundary 를 쓴다. 직접 쓰면 받은 에러가 Sentry 로 가지 않는다"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["app/**", "src/**"],
       "rules": {
         "boundaries/dependencies": [
           "error",

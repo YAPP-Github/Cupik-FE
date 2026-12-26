@@ -45,6 +45,21 @@ Next.js(App Router) + FSD 구조의 프론트엔드다.
 - `pages/`: 비워 둔다. Next.js 가 `src/pages` 를 Pages Router 로 읽지 않게 막는다.
 - `src/`: FSD 레이어(`app`·`pages`·`features`·`entities`·`shared`). 위에서 아래로만 import 한다.
 
+## 에러 수집
+
+Vercel 배포에서 난 브라우저·서버 에러를 Sentry 로 보낸다. 로컬과 CI 에서는 보내지 않는다.
+
+| Sentry environment | 배포                        |
+| ------------------ | --------------------------- |
+| `production`       | `production` 브랜치         |
+| `develop`          | `main` 자동 배포(cupik-dev) |
+| `preview`          | 그 밖의 브랜치              |
+
+- 화면의 에러 경계는 `@/shared/error-monitoring` 의 `ErrorBoundary` 를 쓴다. 받은 에러를 Sentry 로 보내는 코드가 들어 있다.
+- `error.tsx` 를 만들면 화면 컴포넌트에서 `@/shared/error-monitoring` 의 `useErrorReport(error)` 를 부른다. 부르지 않으면 그 화면이 받은 에러는 Sentry 로 가지 않는다.
+- 쿠키, 인증 헤더, 이메일, IP, 요청 본문은 보내지 않는다. 보내는 항목은 `src/shared/error-monitoring/sentry-options.ts` 에서 정한다.
+- 필요한 환경 변수는 `.env.example` 에 있다.
+
 ## 코드 리뷰 봇
 
 PR 을 올리면 CI 가 끝난 뒤 리뷰 봇이 한 번 리뷰한다. medium 이상 지적만 인라인 코멘트로 달고, 사소한 지적과 "Approve 가능" 판단은 Actions 실행 요약에 남긴다.
