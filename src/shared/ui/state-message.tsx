@@ -18,9 +18,9 @@ export function StateMessage({ icon, title, description, action }: StateMessageP
       <div className="flex size-12 items-center justify-center rounded-full bg-grey-80 text-grey-50">
         {icon}
       </div>
-      <div className="flex flex-col gap-2 break-keep">
-        <p className="text-heading-2">{title}</p>
-        <p className="text-label-5 text-muted-foreground">{description}</p>
+      <div className="flex flex-col gap-1 break-keep">
+        <p className="text-heading-2 leading-[1.2]">{title}</p>
+        <p className="text-label-5 leading-[1.4] text-muted-foreground">{description}</p>
       </div>
       {action}
     </div>

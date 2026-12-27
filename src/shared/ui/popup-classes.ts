@@ -1,5 +1,5 @@
 /** Dialog 와 Popover 의 제목 줄·본문·버튼 줄은 시안에서 모양이 같다. 본문만 스크롤되고 제목과 버튼은 고정된다 */
-export const POPUP_TITLE_CLASS = "shrink-0 px-6 pt-4.5 pr-14 pb-3.5 text-heading-2";
+export const POPUP_TITLE_CLASS = "shrink-0 px-6 pt-4 pr-14 pb-3 text-heading-2 leading-[1.2]";
 export const POPUP_CLOSE_CLASS = "absolute top-3 right-5 text-grey-20";
 export const POPUP_BODY_CLASS =
   "flex min-h-0 flex-col overflow-y-auto overscroll-contain px-6 py-4";
