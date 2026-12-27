@@ -23,6 +23,7 @@ export const cn = createCn({
         "label-4",
         "label-5",
         "label-6",
+        "label-7",
         "caption-1",
         "caption-2",
       ],

@@ -3,13 +3,13 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/shared/lib";
 
-export function Input({ className, type, ...props }: ComponentProps<"input">): ReactNode {
+/** 화면이 좁으면 글자를 16px 로 키운다. 그보다 작으면 iOS Safari 가 입력창을 누를 때 화면을 확대한다 */
+export function Input({ className, ...props }: ComponentProps<"input">): ReactNode {
   return (
     <InputPrimitive
-      type={type}
       data-slot="input"
       className={cn(
-        "h-10.5 w-full min-w-0 rounded-md border border-input bg-background px-3 py-1 text-base transition-[color,box-shadow,background-color] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-label-5",
+        "h-10 w-full min-w-0 rounded-sm bg-grey-90 px-3 text-base font-semibold text-foreground transition-shadow outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-2 aria-invalid:ring-destructive md:text-label-6",
         className,
       )}
       {...props}
